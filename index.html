@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>ចាក់ខ្លាឃ្លោក</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Bootstrap & Khmer Font -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nokora&display=swap" rel="stylesheet">
+
+    <style>
+        /* Body */
+
+@import url('https://fonts.googleapis.com/css2?family=Battambang:wght@100;300;400;700;900&family=Fasthand&family=Moul&family=Moulpali&display=swap');
+
+        body {
+              font-family: "Moulpali", sans-serif;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            min-height: 100vh;
+        }
+
+        h1, h3 {
+            font-weight: 700;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Card Style */
+        .card {
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: none;
+        }
+
+        /* Tiles */
+        .tile, .result-tile {
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: #ffffff;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            position: relative;
+            height: 130px;
+            width: 100%;
+            max-width: 150px;
+            margin: 0 auto;
+        }
+
+        .tile:hover, .result-tile:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .tile img, .result-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .tile-name {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            padding: 5px 0;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .result-tile .tile-name {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* Bounce Animation */
+        @keyframes bounce {
+            0% { transform: translateY(20px); opacity: 0; }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .result-tile {
+            animation: bounce 0.5s ease-out forwards;
+        }
+
+        /* Button */
+        #shuffleBtn {
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-radius: 50px;
+            padding: 0.5rem 2rem;
+            background: linear-gradient(to right, #ffcc33, #ff9933);
+            border: none;
+            color: #fff;
+            font-size: 1rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        #shuffleBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+        }
+
+        /* Empty Box */
+        #emptyBox p {
+            color: #6b7280;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Centered result tiles */
+        #selectedTiles {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .result-tile {
+            flex: 1 1 100px;
+            max-width: 150px;
+        }
+
+        /* Responsive card padding */
+        #resultBox {
+            padding: 2rem;
+        }
+
+        /* All Tiles Responsive */
+        .col-tile {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* iPhone / Small Screens */
+        @media (max-width: 480px) {
+            .tile, .result-tile {
+                height: 100px;
+                max-width: 120px;
+            }
+
+            .tile-name, .result-tile .tile-name {
+                font-size: 0.85rem;
+            }
+
+            #shuffleBtn {
+                padding: 0.4rem 1.2rem;
+                font-size: 0.85rem;
+            }
+
+            #resultBox, #emptyBox, .card-body {
+                padding: 1rem;
+            }
+
+            #selectedTiles {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container py-5">
+    <h1 class="text-center text-primary mb-2">ចាក់ខ្លាឃ្លោក</h1>
+    <p class="text-center text-secondary mb-4">សូមស្វាគមន៍មកកាន់បនល្បែងយើងខ្ញុំ</p>
+
+    <!-- All Tiles -->
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="row g-3" id="allTiles"></div>
+        </div>
+    </div>
+
+    <!-- Button -->
+    <div class="text-center mb-4">
+        <button id="shuffleBtn">ក្រឡុក</button>
+    </div>
+
+    <!-- Result Section -->
+    <div id="resultBox" class="card shadow text-center" style="display:none;">
+        <h3 class="text-primary fw-bold mb-3">ក្រឡុកបានដោយចៃដន្យ:</h3>
+        <div id="selectedTiles"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div id="emptyBox" class="card shadow p-5 text-center">
+        <p>ចុចដើម្បីក្រឡុក</p>
+    </div>
+</div>
+
+<script>
+    const tiles = [
+        { id: 1, name: 'Tiger',  img: './img/kla.jpg' },
+        { id: 2, name: 'Cow', img: './img/cow.webp' },
+        { id: 3, name: 'Rooster', img: './img/rooster.jpg' },
+        { id: 4, name: 'Fish',  img: './img/fish.webp' },
+        { id: 5, name: 'Crab',  img: './img/Crab.avif' },
+        { id: 6, name: 'Shrimp', img: './img/Shrimp.jpg' },
+    ];
+
+    const allTilesDiv = document.getElementById("allTiles");
+    const resultBox = document.getElementById("resultBox");
+    const selectedTilesDiv = document.getElementById("selectedTiles");
+    const emptyBox = document.getElementById("emptyBox");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+
+    // Load all tiles
+    tiles.forEach(tile => {
+        allTilesDiv.innerHTML += `
+            <div class="col-6 col-md-4 col-lg-2 col-tile">
+                <div class="tile">
+                    <img src="${tile.img}">
+                    <div class="tile-name">${tile.name}</div>
+                </div>
+            </div>`;
+    });
+
+    // Shuffle button click with duplicates allowed
+    shuffleBtn.addEventListener("click", () => {
+        emptyBox.style.display = "none";
+        resultBox.style.display = "block";
+        selectedTilesDiv.innerHTML = "";
+
+        // Pick 3 random tiles (duplicates allowed)
+        for (let i = 0; i < 3; i++) {
+            const randomTile = tiles[Math.floor(Math.random() * tiles.length)];
+            selectedTilesDiv.innerHTML += `
+                <div>
+                    <div class="result-tile" style="animation-delay:${i*0.1}s;">
+                        <img src="${randomTile.img}">
+                        <div class="tile-name">${randomTile.name}</div>
+                    </div>
+                </div>`;
+        }
+    });
+</script>
+</body>
+</html>
